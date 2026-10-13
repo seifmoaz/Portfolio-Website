@@ -261,7 +261,7 @@ export type Moment = {
 // each clip can be reordered/added independently of a project's own
 // gallery, linked to a Work Project via a relation so clicking one takes
 // the visitor to that project's page.
-export async function getMoments(limit = 6): Promise<Moment[]> {
+export async function getMoments(limit = 8): Promise<Moment[]> {
   const [rows, projects] = await Promise.all([
     queryPublishedRows(process.env.NOTION_MOMENTS_DB_ID),
     getWorkProjects(),
