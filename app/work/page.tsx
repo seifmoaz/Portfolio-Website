@@ -8,7 +8,7 @@ import { getWorkProjects, slugify } from "@/lib/notion";
 
 export const revalidate = 60;
 
-const CATEGORY_ORDER = ["F&B", "Brand Content", "Event Coverage"];
+const CATEGORY_ORDER = ["F&B", "Brand Content", "Event Coverage", "Sports"];
 
 export default async function WorkPage() {
   const projects = await getWorkProjects();

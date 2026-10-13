@@ -20,7 +20,7 @@ export type LogoItem = {
   href: string | null;
 };
 
-export type WorkCategory = "F&B" | "Brand Content" | "Event Coverage";
+export type WorkCategory = "F&B" | "Brand Content" | "Event Coverage" | "Sports";
 
 // A client deliverable meant to be watched with sound/controls, hosted on
 // Bunny Stream rather than uploaded to Notion — HLS gives it real
