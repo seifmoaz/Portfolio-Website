@@ -8,7 +8,7 @@ import NotionMedia from "@/components/NotionMedia";
 import ScrollToTop from "@/components/ScrollToTop";
 import PinterestGrid, { type PinItem } from "@/components/PinterestGrid";
 import MomentVideo from "@/components/MomentVideo";
-import { GRID_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
+import { GRID_WIDTHS, HERO_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
 import { getLogos, getPhotographyItems, getMoments, getTestimonials, SHOW_PLACEHOLDERS } from "@/lib/notion";
 
 export const metadata = { alternates: { canonical: "/" } };
@@ -61,6 +61,7 @@ export default async function HomePage() {
           key: item.id,
           src: mediaSrc(item.image, { width: 960 })!,
           srcSet: mediaSrcSet(item.image, GRID_WIDTHS),
+          fullSrcSet: mediaSrcSet(item.image, HERO_WIDTHS),
           alt: item.caption || "Photograph",
           isVideo: item.image?.isVideo,
         }));
@@ -213,7 +214,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="wrap">
+          <div className="wrap" id="start">
             <ContactForm />
           </div>
         </Reveal>

@@ -40,8 +40,13 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await getWorkProjectBySlug(slug);
-  if (!project) notFound();
+  const projects = await getWorkProjects();
+  const position = projects.findIndex((p) => p.slug === slug);
+  if (position === -1) notFound();
+  const project = projects[position];
+  // Same order as Notion, looping back to the first project after the last.
+  const next = projects.length > 1 ? projects[(position + 1) % projects.length] : null;
+  const nextCover = next?.cover && !next.cover.isVideo ? next.cover : null;
 
   const coverSrc = mediaSrc(project.cover, { width: 1920 });
 
@@ -100,8 +105,33 @@ export default async function ProjectPage({
           </section>
         ) : null}
 
-        <section className="wrap next-project">
-          <Link href="/work">← Back to all work</Link>
+        {next && (
+          <Link className="next-up" href={`/work/${next.slug}`}>
+            {nextCover && (
+              <img
+                className="next-up-bg"
+                loading="lazy"
+                decoding="async"
+                sizes="100vw"
+                srcSet={mediaSrcSet(nextCover, HERO_WIDTHS)}
+                src={mediaSrc(nextCover, { width: 1400 })!}
+                alt=""
+              />
+            )}
+            <span className="next-up-scrim"></span>
+            <span className="wrap next-up-content">
+              <span className="section-label">Next project</span>
+              <span className="next-up-name">
+                {next.name} <span aria-hidden="true">→</span>
+              </span>
+              {next.category && <span className="next-up-cat">{next.category}</span>}
+            </span>
+          </Link>
+        )}
+
+        <section className="wrap project-actions">
+          <Link className="btn-primary" href="/#start">Start a project</Link>
+          <Link className="view-all" href="/work">← Back to all work</Link>
         </section>
       </main>
       <Footer />

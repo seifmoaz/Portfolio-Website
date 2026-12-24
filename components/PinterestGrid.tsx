@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import Lightbox from "@/components/Lightbox";
 import { layoutMasonry, type Placement } from "@/lib/masonry";
 
 export type PinItem = {
   key: string;
   src: string;
   srcSet?: string;
+  fullSrcSet?: string;
   alt: string;
   isVideo?: boolean;
 };
@@ -22,6 +24,12 @@ function columnsForWidth(width: number): number {
 export default function PinterestGrid({ items }: { items: PinItem[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [ratios, setRatios] = useState<Record<string, number>>({});
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const photoItems = useMemo(() => items.filter((item) => !item.isVideo), [items]);
+  const photos = useMemo(
+    () => photoItems.map(({ src, srcSet, fullSrcSet, alt }) => ({ src, srcSet: fullSrcSet ?? srcSet, alt })),
+    [photoItems],
+  );
   const [containerWidth, setContainerWidth] = useState(0);
   const videoObservers = useRef<Map<string, IntersectionObserver>>(new Map());
 
@@ -107,28 +115,38 @@ export default function PinterestGrid({ items }: { items: PinItem[] }) {
                 <source src={item.src} />
               </video>
             ) : (
-              <img
-                loading="lazy"
-                decoding="async"
-                sizes={p ? `${Math.round(p.width)}px` : "(max-width: 760px) 50vw, 17vw"}
-                srcSet={item.srcSet}
-                src={item.src}
-                alt={item.alt}
-                onError={() => recordRatio(item.key, DEFAULT_RATIO)}
-                ref={(img) => {
-                  if (img && img.complete && img.naturalWidth && img.naturalHeight) {
-                    recordRatio(item.key, img.naturalWidth / img.naturalHeight);
-                  }
-                }}
-                onLoad={(e) => {
-                  const img = e.currentTarget;
-                  if (img.naturalWidth && img.naturalHeight) recordRatio(item.key, img.naturalWidth / img.naturalHeight);
-                }}
-              />
+              <button
+                type="button"
+                className="photo-open"
+                aria-label={`View photo ${photoItems.indexOf(item) + 1} full screen`}
+                onClick={() => setOpenIndex(photoItems.indexOf(item))}
+              >
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  sizes={p ? `${Math.round(p.width)}px` : "(max-width: 760px) 50vw, 17vw"}
+                  srcSet={item.srcSet}
+                  src={item.src}
+                  alt={item.alt}
+                  onError={() => recordRatio(item.key, DEFAULT_RATIO)}
+                  ref={(img) => {
+                    if (img && img.complete && img.naturalWidth && img.naturalHeight) {
+                      recordRatio(item.key, img.naturalWidth / img.naturalHeight);
+                    }
+                  }}
+                  onLoad={(e) => {
+                    const img = e.currentTarget;
+                    if (img.naturalWidth && img.naturalHeight) recordRatio(item.key, img.naturalWidth / img.naturalHeight);
+                  }}
+                />
+              </button>
             )}
           </div>
         );
       })}
+      {openIndex !== null && (
+        <Lightbox photos={photos} startIndex={openIndex} onClose={() => setOpenIndex(null)} />
+      )}
     </div>
   );
 }

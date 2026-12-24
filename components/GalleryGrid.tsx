@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import Lightbox from "@/components/Lightbox";
 import { layoutMasonry, type Placement } from "@/lib/masonry";
 import type { MediaRef } from "@/lib/notion";
-import { GRID_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
+import { GRID_WIDTHS, HERO_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
 
 const DEFAULT_RATIO = 0.8; // portrait-ish guess used before an item's real size is known
 
@@ -26,6 +27,17 @@ function keyFor(media: MediaRef): string {
 export default function GalleryGrid({ items, alt }: { items: MediaRef[]; alt: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [ratios, setRatios] = useState<Record<string, number>>({});
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const photoItems = useMemo(() => items.filter((item) => !item.isVideo), [items]);
+  const photos = useMemo(
+    () =>
+      photoItems.map((item) => ({
+        src: mediaSrc(item, { width: 1400 })!,
+        srcSet: mediaSrcSet(item, HERO_WIDTHS),
+        alt,
+      })),
+    [photoItems, alt],
+  );
   const [containerWidth, setContainerWidth] = useState(0);
   const videoObservers = useRef<Map<string, IntersectionObserver>>(new Map());
 
@@ -104,28 +116,38 @@ export default function GalleryGrid({ items, alt }: { items: MediaRef[]; alt: st
                 <source src={src} />
               </video>
             ) : (
-              <img
-                loading="lazy"
-                decoding="async"
-                sizes={p ? `${Math.round(p.width)}px` : "(max-width: 1000px) 50vw, 33vw"}
-                srcSet={mediaSrcSet(item, GRID_WIDTHS)}
-                src={src}
-                alt={alt}
-                onError={() => recordRatio(key, DEFAULT_RATIO)}
-                ref={(img) => {
-                  if (img && img.complete && img.naturalWidth && img.naturalHeight) {
-                    recordRatio(key, img.naturalWidth / img.naturalHeight);
-                  }
-                }}
-                onLoad={(e) => {
-                  const el = e.currentTarget;
-                  if (el.naturalWidth && el.naturalHeight) recordRatio(key, el.naturalWidth / el.naturalHeight);
-                }}
-              />
+              <button
+                type="button"
+                className="photo-open"
+                aria-label={`View photo ${photoItems.indexOf(item) + 1} full screen`}
+                onClick={() => setOpenIndex(photoItems.indexOf(item))}
+              >
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  sizes={p ? `${Math.round(p.width)}px` : "(max-width: 1000px) 50vw, 33vw"}
+                  srcSet={mediaSrcSet(item, GRID_WIDTHS)}
+                  src={src}
+                  alt={alt}
+                  onError={() => recordRatio(key, DEFAULT_RATIO)}
+                  ref={(img) => {
+                    if (img && img.complete && img.naturalWidth && img.naturalHeight) {
+                      recordRatio(key, img.naturalWidth / img.naturalHeight);
+                    }
+                  }}
+                  onLoad={(e) => {
+                    const el = e.currentTarget;
+                    if (el.naturalWidth && el.naturalHeight) recordRatio(key, el.naturalWidth / el.naturalHeight);
+                  }}
+                />
+              </button>
             )}
           </div>
         );
       })}
+      {openIndex !== null && (
+        <Lightbox photos={photos} startIndex={openIndex} onClose={() => setOpenIndex(null)} />
+      )}
     </div>
   );
 }

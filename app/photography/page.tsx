@@ -2,7 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PinterestGrid, { type PinItem } from "@/components/PinterestGrid";
 import ScrollToTop from "@/components/ScrollToTop";
-import { GRID_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
+import { GRID_WIDTHS, HERO_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
 import { pageMetadata } from "@/lib/seo";
 import { getPhotographyItems, SHOW_PLACEHOLDERS } from "@/lib/notion";
 
@@ -38,6 +38,7 @@ export default async function PhotographyPage() {
             key: item.id,
             src: mediaSrc(item.image, { width: 960 })!,
             srcSet: mediaSrcSet(item.image, GRID_WIDTHS),
+            fullSrcSet: mediaSrcSet(item.image, HERO_WIDTHS),
             alt: item.caption || "Photograph",
             isVideo: item.image!.isVideo,
           }));
