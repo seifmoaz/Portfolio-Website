@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Lightbox from "@/components/Lightbox";
+import { revealRef } from "@/lib/reveal";
 import { layoutMasonry, type Placement } from "@/lib/masonry";
 
 export type PinItem = {
@@ -21,7 +22,7 @@ function columnsForWidth(width: number): number {
   return 6;
 }
 
-export default function PinterestGrid({ items }: { items: PinItem[] }) {
+export default function PinterestGrid({ items, reveal = false }: { items: PinItem[]; reveal?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [ratios, setRatios] = useState<Record<string, number>>({});
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -99,7 +100,13 @@ export default function PinterestGrid({ items }: { items: PinItem[] }) {
           ? { position: "absolute", left: p.left, top: p.top, width: p.width, height: p.height }
           : { position: "absolute", visibility: "hidden" };
         return (
-          <div key={item.key} className={`pin-item${item.isVideo || ratios[item.key] ? "" : " media-loading"}`} style={style}>
+          <div
+            key={item.key}
+            className={`pin-item${item.isVideo || ratios[item.key] ? "" : " media-loading"}`}
+            style={style}
+            ref={reveal && p ? revealRef : undefined}
+            data-reveal={reveal ? "" : undefined}
+          >
             {item.isVideo ? (
               <video
                 muted
