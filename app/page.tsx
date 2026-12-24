@@ -8,8 +8,10 @@ import NotionMedia from "@/components/NotionMedia";
 import ScrollToTop from "@/components/ScrollToTop";
 import PinterestGrid, { type PinItem } from "@/components/PinterestGrid";
 import MomentVideo from "@/components/MomentVideo";
-import { mediaSrc } from "@/lib/notion-media";
+import { GRID_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
 import { getLogos, getPhotographyItems, getMoments, getTestimonials, SHOW_PLACEHOLDERS } from "@/lib/notion";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 export const revalidate = 60;
 
@@ -57,7 +59,8 @@ export default async function HomePage() {
       ? PLACEHOLDER_REEL
       : pickRandom(photos, Math.min(photos.length, 14)).map((item) => ({
           key: item.id,
-          src: mediaSrc(item.image, { width: 1400 })!,
+          src: mediaSrc(item.image, { width: 960 })!,
+          srcSet: mediaSrcSet(item.image, GRID_WIDTHS),
           alt: item.caption || "Photograph",
           isVideo: item.image?.isVideo,
         }));
@@ -176,7 +179,7 @@ export default async function HomePage() {
         <Reveal as="section" className="about" id="contact">
           <div className="wrap about-grid">
             <div className="about-photo">
-              <img src="/uploads/contact-photo.jpg" alt="Seif Moaz" />
+              <img src="/uploads/contact-photo-960.webp" alt="Seif Moaz" loading="lazy" decoding="async" />
             </div>
             <div>
               <p className="hero-eyebrow" style={{ marginBottom: 16 }}>Contact</p>

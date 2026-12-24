@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import ImageProtection from "@/components/ImageProtection";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
-const title = "Seif — Photography & Videography";
+const title = "Seif Moaz — Photography & Videography";
 const description =
   "Seif Moaz is a Cairo-based Creative Director, Visual Storyteller & Editor working across fashion, F&B, and event coverage.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://seifmoaz.com"),
-  title,
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: `%s — ${SITE_NAME}` },
   description,
-  openGraph: { title, description, siteName: "Seif Moaz", type: "website" },
+  openGraph: { title, description, siteName: SITE_NAME, type: "website" },
   twitter: { card: "summary_large_image", title, description },
 };
 

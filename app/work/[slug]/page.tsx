@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
@@ -5,7 +6,8 @@ import Footer from "@/components/Footer";
 import GalleryGrid from "@/components/GalleryGrid";
 import ShowcaseVideoGrid from "@/components/ShowcaseVideoGrid";
 import ScrollToTop from "@/components/ScrollToTop";
-import { mediaSrc } from "@/lib/notion-media";
+import { HERO_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
+import { pageMetadata } from "@/lib/seo";
 import { getWorkProjectBySlug, getWorkProjects } from "@/lib/notion";
 
 export const revalidate = 60;
@@ -13,6 +15,28 @@ export const revalidate = 60;
 export async function generateStaticParams() {
   const projects = await getWorkProjects();
   return projects.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getWorkProjectBySlug(slug);
+  if (!project) return {};
+  const { name, category, summary, cover } = project;
+  const hasVideo = project.showcaseVideos.length > 0 || project.gallery.some((g) => g.isVideo);
+  const hasPhotos = project.gallery.some((g) => !g.isVideo);
+  const medium = hasVideo && hasPhotos ? "photography and video" : hasVideo ? "video" : "photography";
+  return pageMetadata({
+    title: category ? `${name} — ${category}` : name,
+    description:
+      summary ||
+      `${name}${category ? ` (${category})` : ""}: ${medium} by Seif Moaz, a Cairo-based creative director, visual storyteller and editor.`,
+    path: `/work/${slug}`,
+    image: cover?.isVideo ? null : mediaSrc(cover, { share: true }),
+  });
 }
 
 export default async function ProjectPage({
@@ -33,7 +57,14 @@ export default async function ProjectPage({
       <main>
         <section className="project-head">
           {coverSrc && (
-            <img className="project-head-bg" src={coverSrc} alt={`${project.name} cover`} />
+            <img
+              className="project-head-bg"
+              src={coverSrc}
+              srcSet={mediaSrcSet(project.cover, HERO_WIDTHS)}
+              sizes="100vw"
+              alt={`${project.name} cover`}
+              fetchPriority="high"
+            />
           )}
           <div className="project-head-scrim"></div>
           <div className="wrap project-head-content">

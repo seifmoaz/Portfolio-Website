@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { cache } from "react";
 import { Client, collectPaginatedAPI, isFullDatabase, isFullPage } from "@notionhq/client";
 import type { PageObjectResponse } from "@notionhq/client";
@@ -15,6 +16,7 @@ export type MediaRef = {
   property: string;
   index: number;
   isVideo: boolean;
+  version: string;
 };
 
 export type LogoItem = {
@@ -102,6 +104,19 @@ function getRelationIds(page: PageObjectResponse, prop: string): string[] {
   return p?.type === "relation" ? p.relation.map((r) => r.id) : [];
 }
 
+type NotionFile = Extract<PageObjectResponse["properties"][string], { type: "files" }>["files"][number];
+
+function fileUrl(file: NotionFile): string {
+  return "external" in file ? file.external.url : file.file.url;
+}
+
+// Notion re-signs its file URLs constantly, but the path identifies the
+// upload itself, so hashing only that gives a key that changes exactly when
+// the file does.
+function fileVersion(url: string): string {
+  return createHash("sha1").update(url.split("?")[0]).digest("hex").slice(0, 10);
+}
+
 function toMediaRefs(page: PageObjectResponse, prop: string): MediaRef[] {
   const p = page.properties[prop];
   if (p?.type !== "files") return [];
@@ -110,11 +125,31 @@ function toMediaRefs(page: PageObjectResponse, prop: string): MediaRef[] {
     property: prop,
     index,
     isVideo: isVideoFilename(file.name),
+    version: fileVersion(fileUrl(file)),
   }));
 }
 
 function toMediaRef(page: PageObjectResponse, prop: string): MediaRef | null {
   return toMediaRefs(page, prop)[0] ?? null;
+}
+
+// Every page needs the full project list, so without this each page render
+// would re-check every video on the site against Bunny — enough simultaneous
+// requests during a build to make them time out. Failures (null) aren't kept.
+const BUNNY_TTL = 10 * 60 * 1000;
+
+function memoize<T>(lookup: (url: string) => Promise<T | null>): (url: string) => Promise<T | null> {
+  const entries = new Map<string, { value: Promise<T | null>; expires: number }>();
+  return (url) => {
+    const hit = entries.get(url);
+    if (hit && hit.expires > Date.now()) return hit.value;
+    const value = lookup(url);
+    entries.set(url, { value, expires: Date.now() + BUNNY_TTL });
+    value.then((result) => {
+      if (result === null) entries.delete(url);
+    });
+    return value;
+  };
 }
 
 // Bunny Stream serves a thumbnail in the same per-video directory as every
@@ -173,17 +208,22 @@ async function fetchHlsRatio(url: string, attempt = 0): Promise<number | null> {
 // is picked in its dashboard, so the derived thumbnail.jpg can 404. The
 // auto-generated thumbnail_1.jpg stays in place either way, so use it
 // whenever the main one is missing or can't be confirmed (e.g. a timeout).
-async function resolvePoster(videoUrl: string): Promise<string | null> {
-  const main = deriveBunnyThumbnail(videoUrl);
-  if (!main) return null;
+const mainPosterExists = memoize(async (main: string): Promise<boolean | null> => {
   try {
     const res = await fetch(main, { method: "HEAD", signal: AbortSignal.timeout(5000) });
-    if (res.ok) return main;
+    return res.ok;
   } catch {
-    // Fall through to the auto-generated thumbnail.
+    return null;
   }
+});
+
+async function resolvePoster(videoUrl: string): Promise<string | null> {
+  const main = deriveBunnyThumbnail(videoUrl);
+  if (!main || (await mainPosterExists(main))) return main;
   return main.replace(/thumbnail\.jpg$/, "thumbnail_1.jpg");
 }
+
+const getHlsRatio = memoize((url) => fetchHlsRatio(url));
 
 async function getShowcaseVideos(page: PageObjectResponse, prop: string): Promise<ShowcaseVideo[]> {
   const urls = getRichText(page, prop)
@@ -192,7 +232,7 @@ async function getShowcaseVideos(page: PageObjectResponse, prop: string): Promis
     .filter(Boolean);
   return Promise.all(
     urls.map(async (url) => {
-      const [poster, ratio] = await Promise.all([resolvePoster(url), fetchHlsRatio(url)]);
+      const [poster, ratio] = await Promise.all([resolvePoster(url), getHlsRatio(url)]);
       return { url, poster, ratio };
     }),
   );
@@ -328,20 +368,42 @@ export async function getPhotographyItems(): Promise<PhotographyItem[]> {
   }));
 }
 
-export async function getMediaFileUrl(
+// A gallery's images all live on one Notion page, so share a single lookup
+// between them instead of spending Notion's rate limit on one per image. Kept
+// far shorter than the ~1 hour its signed links last.
+const PAGE_TTL = 5 * 60 * 1000;
+const pageLookups = new Map<string, { page: ReturnType<Client["pages"]["retrieve"]>; expires: number }>();
+
+function retrievePage(notion: Client, pageId: string, fresh: boolean) {
+  const hit = pageLookups.get(pageId);
+  if (hit && !fresh && hit.expires > Date.now()) return hit.page;
+  const page = notion.pages.retrieve({ page_id: pageId });
+  pageLookups.set(pageId, { page, expires: Date.now() + PAGE_TTL });
+  page.catch(() => pageLookups.delete(pageId));
+  return page;
+}
+
+export async function getMediaFile(
   pageId: string,
   property: string,
   index: number,
-): Promise<string | null> {
+  expectedVersion?: string | null,
+  fresh = false,
+): Promise<{ url: string; version: string } | null> {
   if (!notion) return null;
   try {
-    const page = await notion.pages.retrieve({ page_id: pageId });
+    const page = await retrievePage(notion, pageId, fresh);
     if (!isFullPage(page)) return null;
     const prop = page.properties[property];
     if (prop?.type !== "files") return null;
     const file = prop.files[index];
-    if (!file) return null;
-    return file.type === "external" ? file.external.url : file.file.url;
+    const url = file && fileUrl(file);
+    const version = url && fileVersion(url);
+    // The remembered page may predate a file that was just added or replaced.
+    if (!fresh && expectedVersion && version !== expectedVersion) {
+      return getMediaFile(pageId, property, index, expectedVersion, true);
+    }
+    return url && version ? { url, version } : null;
   } catch (err) {
     console.error(`Notion media lookup failed for ${pageId}/${property}/${index}:`, err);
     return null;

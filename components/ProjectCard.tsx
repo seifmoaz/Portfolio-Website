@@ -7,7 +7,7 @@ export default function ProjectCard({ project }: { project: WorkProject }) {
   return (
     <Link className="project-card" href={`/work/${project.slug}`}>
       <div className="project-card-media">
-        {project.cover && <NotionMedia media={project.cover} alt={project.name} width={700} />}
+        {project.cover && <NotionMedia media={project.cover} alt={project.name} sizes="auto, (max-width: 600px) 68vw, 280px" />}
         {hasVideo && (
           <div className="play-dot">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none">

@@ -6,6 +6,7 @@ import { layoutMasonry, type Placement } from "@/lib/masonry";
 export type PinItem = {
   key: string;
   src: string;
+  srcSet?: string;
   alt: string;
   isVideo?: boolean;
 };
@@ -90,7 +91,7 @@ export default function PinterestGrid({ items }: { items: PinItem[] }) {
           ? { position: "absolute", left: p.left, top: p.top, width: p.width, height: p.height }
           : { position: "absolute", visibility: "hidden" };
         return (
-          <div key={item.key} className="pin-item" style={style}>
+          <div key={item.key} className={`pin-item${item.isVideo || ratios[item.key] ? "" : " media-loading"}`} style={style}>
             {item.isVideo ? (
               <video
                 muted
@@ -107,10 +108,13 @@ export default function PinterestGrid({ items }: { items: PinItem[] }) {
               </video>
             ) : (
               <img
-                src={item.src}
-                alt={item.alt}
                 loading="lazy"
                 decoding="async"
+                sizes={p ? `${Math.round(p.width)}px` : "(max-width: 760px) 50vw, 17vw"}
+                srcSet={item.srcSet}
+                src={item.src}
+                alt={item.alt}
+                onError={() => recordRatio(item.key, DEFAULT_RATIO)}
                 ref={(img) => {
                   if (img && img.complete && img.naturalWidth && img.naturalHeight) {
                     recordRatio(item.key, img.naturalWidth / img.naturalHeight);

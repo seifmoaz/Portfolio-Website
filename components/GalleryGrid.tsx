@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { layoutMasonry, type Placement } from "@/lib/masonry";
 import type { MediaRef } from "@/lib/notion";
-import { mediaSrc } from "@/lib/notion-media";
+import { GRID_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
 
 const DEFAULT_RATIO = 0.8; // portrait-ish guess used before an item's real size is known
 
@@ -95,20 +95,23 @@ export default function GalleryGrid({ items, alt }: { items: MediaRef[]; alt: st
         const style: CSSProperties = p
           ? { position: "absolute", left: p.left, top: p.top, width: p.width, height: p.height }
           : { position: "absolute", visibility: "hidden" };
-        const src = mediaSrc(item, item.isVideo ? undefined : { width: 1400 });
+        const src = mediaSrc(item, item.isVideo ? undefined : { width: 960 });
         if (!src) return null;
         return (
-          <div className="gallery-item" style={style} key={key}>
+          <div className={`gallery-item${item.isVideo || ratios[key] ? "" : " media-loading"}`} style={style} key={key}>
             {item.isVideo ? (
               <video muted loop playsInline preload="metadata" ref={attachVideoRef(key)}>
                 <source src={src} />
               </video>
             ) : (
               <img
-                src={src}
-                alt={alt}
                 loading="lazy"
                 decoding="async"
+                sizes={p ? `${Math.round(p.width)}px` : "(max-width: 1000px) 50vw, 33vw"}
+                srcSet={mediaSrcSet(item, GRID_WIDTHS)}
+                src={src}
+                alt={alt}
+                onError={() => recordRatio(key, DEFAULT_RATIO)}
                 ref={(img) => {
                   if (img && img.complete && img.naturalWidth && img.naturalHeight) {
                     recordRatio(key, img.naturalWidth / img.naturalHeight);

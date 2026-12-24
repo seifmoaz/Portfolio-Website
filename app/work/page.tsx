@@ -5,6 +5,14 @@ import ProjectCard from "@/components/ProjectCard";
 import ScrollRow from "@/components/ScrollRow";
 import ScrollToTop from "@/components/ScrollToTop";
 import { getWorkProjects, slugify } from "@/lib/notion";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Selected Work",
+  description:
+    "Fashion, F&B, brand content and event coverage by Seif Moaz: real work for real clients, shot and edited across Egypt and worldwide.",
+  path: "/work",
+});
 
 export const revalidate = 60;
 

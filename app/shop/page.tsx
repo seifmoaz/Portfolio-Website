@@ -1,9 +1,12 @@
 import Header from "@/components/Header";
 import ScrollToTop from "@/components/ScrollToTop";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Shop — Seif Moaz",
-};
+export const metadata = pageMetadata({
+  title: "Shop",
+  description: "Something for your own edits is coming, from Seif Moaz.",
+  path: "/shop",
+});
 
 export default function ShopPage() {
   return (
