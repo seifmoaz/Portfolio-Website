@@ -6,6 +6,10 @@ const token = process.env.NOTION_TOKEN;
 
 export const notion = token ? new Client({ auth: token }) : null;
 
+// Sample content is only for working locally without Notion credentials.
+// The live site must never show it, whatever state Notion is in.
+export const SHOW_PLACEHOLDERS = !notion && process.env.NODE_ENV !== "production";
+
 export type MediaRef = {
   pageId: string;
   property: string;
@@ -52,12 +56,13 @@ export type PhotographyItem = {
 
 const dataSourceIdCache = new Map<string, string>();
 
-async function resolveDataSourceId(databaseId: string): Promise<string | null> {
-  if (!notion) return null;
+async function resolveDataSourceId(notion: Client, databaseId: string): Promise<string> {
   const cached = dataSourceIdCache.get(databaseId);
   if (cached) return cached;
   const db = await notion.databases.retrieve({ database_id: databaseId });
-  if (!isFullDatabase(db) || db.data_sources.length === 0) return null;
+  if (!isFullDatabase(db) || db.data_sources.length === 0) {
+    throw new Error(`Notion database ${databaseId} has no readable data source`);
+  }
   const id = db.data_sources[0].id;
   dataSourceIdCache.set(databaseId, id);
   return id;
@@ -164,17 +169,32 @@ async function fetchHlsRatio(url: string, attempt = 0): Promise<number | null> {
   }
 }
 
+// Bunny renames the main thumbnail (thumbnail_<hash>.jpg) once a custom one
+// is picked in its dashboard, so the derived thumbnail.jpg can 404. The
+// auto-generated thumbnail_1.jpg stays in place either way, so use it
+// whenever the main one is missing or can't be confirmed (e.g. a timeout).
+async function resolvePoster(videoUrl: string): Promise<string | null> {
+  const main = deriveBunnyThumbnail(videoUrl);
+  if (!main) return null;
+  try {
+    const res = await fetch(main, { method: "HEAD", signal: AbortSignal.timeout(5000) });
+    if (res.ok) return main;
+  } catch {
+    // Fall through to the auto-generated thumbnail.
+  }
+  return main.replace(/thumbnail\.jpg$/, "thumbnail_1.jpg");
+}
+
 async function getShowcaseVideos(page: PageObjectResponse, prop: string): Promise<ShowcaseVideo[]> {
   const urls = getRichText(page, prop)
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
   return Promise.all(
-    urls.map(async (url) => ({
-      url,
-      poster: deriveBunnyThumbnail(url),
-      ratio: await fetchHlsRatio(url),
-    })),
+    urls.map(async (url) => {
+      const [poster, ratio] = await Promise.all([resolvePoster(url), fetchHlsRatio(url)]);
+      return { url, poster, ratio };
+    }),
   );
 }
 
@@ -186,21 +206,18 @@ export function slugify(input: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+// Errors are deliberately not caught here: a failed regeneration makes
+// Next.js keep serving the last good page, whereas returning [] would get an
+// empty page (or 404s for every project) cached as if it were real content.
 async function queryPublishedRows(databaseId: string | undefined): Promise<PageObjectResponse[]> {
   if (!notion || !databaseId) return [];
-  try {
-    const dataSourceId = await resolveDataSourceId(databaseId);
-    if (!dataSourceId) return [];
-    const rows = await collectPaginatedAPI(notion.dataSources.query, {
-      data_source_id: dataSourceId,
-      filter: { property: "Published", checkbox: { equals: true } },
-      sorts: [{ property: "Order", direction: "ascending" }],
-    });
-    return rows.filter(isFullPage);
-  } catch (err) {
-    console.error(`Notion query failed for database ${databaseId}:`, err);
-    return [];
-  }
+  const dataSourceId = await resolveDataSourceId(notion, databaseId);
+  const rows = await collectPaginatedAPI(notion.dataSources.query, {
+    data_source_id: dataSourceId,
+    filter: { property: "Published", checkbox: { equals: true } },
+    sorts: [{ property: "Order", direction: "ascending" }],
+  });
+  return rows.filter(isFullPage);
 }
 
 export async function getLogos(): Promise<LogoItem[]> {
@@ -268,7 +285,7 @@ export async function getMoments(limit = 8): Promise<Moment[]> {
   ]);
   const slugByProjectId = new Map(projects.map((p) => [p.id, p.slug]));
 
-  return rows
+  const moments = rows
     .map((page) => {
       const videoUrl = getUrl(page, "Video URL");
       if (!videoUrl) return null;
@@ -276,13 +293,13 @@ export async function getMoments(limit = 8): Promise<Moment[]> {
       return {
         id: page.id,
         videoUrl,
-        poster: deriveBunnyThumbnail(videoUrl),
         caption: getTitle(page, "Caption"),
         projectSlug: projectId ? (slugByProjectId.get(projectId) ?? null) : null,
       };
     })
-    .filter((m): m is Moment => m !== null)
+    .filter((m) => m !== null)
     .slice(0, limit);
+  return Promise.all(moments.map(async (m) => ({ ...m, poster: await resolvePoster(m.videoUrl) })));
 }
 
 export type Testimonial = {

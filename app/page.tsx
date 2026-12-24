@@ -9,7 +9,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import PinterestGrid, { type PinItem } from "@/components/PinterestGrid";
 import MomentVideo from "@/components/MomentVideo";
 import { mediaSrc } from "@/lib/notion-media";
-import { getLogos, getPhotographyItems, getMoments, getTestimonials } from "@/lib/notion";
+import { getLogos, getPhotographyItems, getMoments, getTestimonials, SHOW_PLACEHOLDERS } from "@/lib/notion";
 
 export const revalidate = 60;
 
@@ -53,7 +53,7 @@ export default async function HomePage() {
     getTestimonials(),
   ]);
   const reelItems: PinItem[] =
-    photos.length === 0
+    photos.length === 0 && SHOW_PLACEHOLDERS
       ? PLACEHOLDER_REEL
       : pickRandom(photos, Math.min(photos.length, 14)).map((item) => ({
           key: item.id,
@@ -96,7 +96,7 @@ export default async function HomePage() {
 
         <Reveal as="section" className="brands wrap">
           <div className="brand-grid">
-            {logos.length === 0 ? (
+            {logos.length === 0 && SHOW_PLACEHOLDERS ? (
               <>
                 <Link className="brand-name" href="/work">N&apos;GO</Link>
                 <Link className="brand-name" href="/work">Waterman Paris</Link>
@@ -124,7 +124,7 @@ export default async function HomePage() {
           </div>
         </Reveal>
 
-        <Reveal as="section" className="wrap shots">
+        {(moments.length > 0 || SHOW_PLACEHOLDERS) && <Reveal as="section" className="wrap shots">
           <div className="section-head">
             <h2>The &ldquo;Side Quests&rdquo;</h2>
           </div>
@@ -161,7 +161,7 @@ export default async function HomePage() {
                   );
                 })}
           </div>
-        </Reveal>
+        </Reveal>}
 
         <Reveal as="section" className="wrap reel" id="work">
           <div className="section-head">
@@ -215,9 +215,11 @@ export default async function HomePage() {
           </div>
         </Reveal>
 
-        <Reveal as="section" className="testimonials" id="testimonials">
-          <TestimonialCarousel testimonials={testimonials} />
-        </Reveal>
+        {(testimonials.length > 0 || SHOW_PLACEHOLDERS) && (
+          <Reveal as="section" className="testimonials" id="testimonials">
+            <TestimonialCarousel testimonials={testimonials} />
+          </Reveal>
+        )}
       </main>
 
       <Footer />

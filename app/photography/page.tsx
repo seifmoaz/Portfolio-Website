@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import PinterestGrid, { type PinItem } from "@/components/PinterestGrid";
 import ScrollToTop from "@/components/ScrollToTop";
 import { mediaSrc } from "@/lib/notion-media";
-import { getPhotographyItems } from "@/lib/notion";
+import { getPhotographyItems, SHOW_PLACEHOLDERS } from "@/lib/notion";
 
 export const revalidate = 60;
 
@@ -18,7 +18,7 @@ export default async function PhotographyPage() {
   const items = await getPhotographyItems();
 
   const gridItems: PinItem[] =
-    items.length === 0
+    items.length === 0 && SHOW_PLACEHOLDERS
       ? PLACEHOLDER_SEEDS.map(([seed, size]) => ({
           key: seed,
           src: `https://picsum.photos/seed/${seed}/${size}`,
