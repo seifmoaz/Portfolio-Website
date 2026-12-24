@@ -26,14 +26,9 @@ export async function generateMetadata({
   const project = await getWorkProjectBySlug(slug);
   if (!project) return {};
   const { name, category, summary, cover } = project;
-  const hasVideo = project.showcaseVideos.length > 0 || project.gallery.some((g) => g.isVideo);
-  const hasPhotos = project.gallery.some((g) => !g.isVideo);
-  const medium = hasVideo && hasPhotos ? "photography and video" : hasVideo ? "video" : "photography";
   return pageMetadata({
     title: category ? `${name} — ${category}` : name,
-    description:
-      summary ||
-      `${name}${category ? ` (${category})` : ""}: ${medium} by Seif Moaz, a Cairo-based creative director, visual storyteller and editor.`,
+    description: summary || null,
     path: `/work/${slug}`,
     image: cover?.isVideo ? null : mediaSrc(cover, { share: true }),
   });

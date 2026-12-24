@@ -14,17 +14,19 @@ export function pageMetadata({
   image,
 }: {
   title: string;
-  description: string;
+  // null leaves the tag out, so search engines pick their own snippet.
+  description: string | null;
   path: string;
   image?: string | null;
 }): Metadata {
   const images = [image ? { url: image, width: 1200, height: 630, alt: title } : DEFAULT_IMAGE];
+  const social = description ? { description } : {};
   const fullTitle = `${title} — ${SITE_NAME}`;
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title: fullTitle, description, url: path, siteName: SITE_NAME, type: "website", images },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images },
+    openGraph: { title: fullTitle, ...social, url: path, siteName: SITE_NAME, type: "website", images },
+    twitter: { card: "summary_large_image", title: fullTitle, ...social, images },
   };
 }
