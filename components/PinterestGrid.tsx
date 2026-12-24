@@ -92,8 +92,10 @@ export default function PinterestGrid({ items, reveal = false }: { items: PinIte
     return map;
   }, [placements]);
 
+  // Holds a screen of space until measured, so what follows (the footer, the
+  // next project) doesn't show up under the header while a page fades in.
   return (
-    <div className="pin-grid" ref={containerRef} style={{ position: "relative", height }}>
+    <div className="pin-grid" ref={containerRef} style={{ position: "relative", height: containerWidth ? height : "100vh" }}>
       {items.map((item) => {
         const p = placementByKey.get(item.key);
         const style: CSSProperties = p

@@ -83,14 +83,17 @@ nav{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; heig
   position:fixed; inset:0; z-index:60;
   background:rgba(10,10,10,0.92); backdrop-filter:blur(24px);
   display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:110px 24px 48px;
-  opacity:0; visibility:hidden; transform:translateY(-10px);
-  transition:opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+  opacity:0; visibility:hidden;
+  transition:opacity .35s ease, visibility 0s linear .35s;
 }
 .mobile-menu.open{
-  opacity:1; visibility:visible; transform:translateY(0);
-  transition:opacity .35s ease, transform .35s ease, visibility 0s linear 0s;
+  opacity:1; visibility:visible;
+  transition:opacity .35s ease, visibility 0s linear 0s;
 }
-.mobile-menu-links-wrap{ flex:1; display:flex; align-items:center; justify-content:center; }
+/* The slide is on the links, not the menu itself: a menu parked above the top
+   edge makes Next.js start new pages scrolled down by the header's height. */
+.mobile-menu-links-wrap{ flex:1; display:flex; align-items:center; justify-content:center; transform:translateY(-10px); transition:transform .35s ease; }
+.mobile-menu.open .mobile-menu-links-wrap{ transform:none; }
 .mobile-menu-links{ list-style:none; margin:0; padding:0; text-align:center; }
 .mobile-menu-links li{ margin:0 0 26px; }
 .mobile-menu-links li:last-child{ margin-bottom:0; }
@@ -118,7 +121,8 @@ nav{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; heig
   display:flex; align-items:center; justify-content:center; overflow:hidden; color:#F5F3EE;
 }
 .hero-video{
-  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0;
+  /* 2px short, so rounding can't leave a sliver of video under the fade. */
+  position:absolute; inset:0; width:100%; height:calc(100% - 2px); object-fit:cover; z-index:0;
   filter:saturate(0.82) brightness(0.62) contrast(1.02);
 }
 /* Fades the video into the page instead of ending on a hard edge. */
@@ -396,6 +400,19 @@ footer.wrap{ border-top:1px solid var(--line-soft); padding-top:90px; padding-bo
 @media (prefers-reduced-motion:reduce){
   html{ scroll-behavior:auto; }
   .home-tone, .home-tone *{ transition-duration:.01s !important; }
+}
+
+/* ============ PAGE TRANSITIONS ============ */
+/* Pages cross-fade; a clicked project's cover grows into its page header.
+   Browsers without view transitions just load the page as usual. */
+::view-transition{ pointer-events:none; }
+::view-transition-old(root), ::view-transition-new(root){ animation-duration:.3s; }
+::view-transition-group(.morph){ animation-duration:.55s; animation-timing-function:cubic-bezier(.22,1,.36,1); overflow:clip; }
+::view-transition-old(.morph), ::view-transition-new(.morph){ width:100%; height:100%; object-fit:cover; animation-duration:.4s; }
+::view-transition-group(.site-header){ z-index:100; }
+::view-transition-old(.site-header), ::view-transition-new(.site-header){ animation-duration:.3s; }
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*){ animation-duration:0s !important; animation-delay:0s !important; }
 }
 
 /* ============ WORK / PHOTOGRAPHY / PROJECT: PAGE HEAD ============ */

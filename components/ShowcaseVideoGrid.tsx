@@ -86,8 +86,10 @@ export default function ShowcaseVideoGrid({ videos }: { videos: ShowcaseVideo[] 
     return map;
   }, [placements]);
 
+  // Holds a screen of space until measured, so what follows (the footer, the
+  // next project) doesn't show up under the header while a page fades in.
   return (
-    <div className="showcase-videos" ref={containerRef} style={{ position: "relative", height }}>
+    <div className="showcase-videos" ref={containerRef} style={{ position: "relative", height: containerWidth ? height : "100vh" }}>
       {videos.map((video) => {
         const p = placementByKey.get(video.url);
         const style: CSSProperties = p

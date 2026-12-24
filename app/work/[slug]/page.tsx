@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +7,7 @@ import Footer from "@/components/Footer";
 import GalleryGrid from "@/components/GalleryGrid";
 import ShowcaseVideoGrid from "@/components/ShowcaseVideoGrid";
 import ScrollToTop from "@/components/ScrollToTop";
-import { HERO_WIDTHS, mediaSrc, mediaSrcSet } from "@/lib/notion-media";
+import { HERO_WIDTHS, mediaSrc, mediaSrcSet, projectTransitionName } from "@/lib/notion-media";
 import { pageMetadata } from "@/lib/seo";
 import { getWorkProjectBySlug, getWorkProjects } from "@/lib/notion";
 
@@ -55,37 +56,43 @@ export default async function ProjectPage({
       <ScrollToTop />
       <Header active="work" />
       <main>
-        <section className="project-head">
-          {coverSrc && (
-            <img
-              className="project-head-bg"
-              src={coverSrc}
-              srcSet={mediaSrcSet(project.cover, HERO_WIDTHS)}
-              sizes="100vw"
-              alt={`${project.name} cover`}
-              fetchPriority="high"
-            />
-          )}
-          <div className="project-head-scrim"></div>
-          <div className="wrap project-head-content">
-            <div className="project-head-top">
-              <h1>{project.name}</h1>
-              <div className="project-meta">
-                {project.client && (
-                  <div>
-                    Client <b>{project.client}</b>
-                  </div>
-                )}
-                {project.category && (
-                  <div>
-                    Category <b>{project.category}</b>
-                  </div>
-                )}
+        <ViewTransition
+          name={project.cover && !project.cover.isVideo ? projectTransitionName(slug) : undefined}
+          share="morph"
+          default="none"
+        >
+          <section className="project-head">
+            {coverSrc && (
+              <img
+                className="project-head-bg"
+                src={coverSrc}
+                srcSet={mediaSrcSet(project.cover, HERO_WIDTHS)}
+                sizes="100vw"
+                alt={`${project.name} cover`}
+                fetchPriority="high"
+              />
+            )}
+            <div className="project-head-scrim"></div>
+            <div className="wrap project-head-content">
+              <div className="project-head-top">
+                <h1>{project.name}</h1>
+                <div className="project-meta">
+                  {project.client && (
+                    <div>
+                      Client <b>{project.client}</b>
+                    </div>
+                  )}
+                  {project.category && (
+                    <div>
+                      Category <b>{project.category}</b>
+                    </div>
+                  )}
+                </div>
               </div>
+              {project.summary && <p className="project-desc">{project.summary}</p>}
             </div>
-            {project.summary && <p className="project-desc">{project.summary}</p>}
-          </div>
-        </section>
+          </section>
+        </ViewTransition>
 
         {project.showcaseVideos.length > 0 && (
           <section className="wrap showcase">
@@ -106,27 +113,33 @@ export default async function ProjectPage({
         ) : null}
 
         {next && (
-          <Link className="next-up" href={`/work/${next.slug}`}>
-            {nextCover && (
-              <img
-                className="next-up-bg"
-                loading="lazy"
-                decoding="async"
-                sizes="100vw"
-                srcSet={mediaSrcSet(nextCover, HERO_WIDTHS)}
-                src={mediaSrc(nextCover, { width: 1400 })!}
-                alt=""
-              />
-            )}
-            <span className="next-up-scrim"></span>
-            <span className="wrap next-up-content">
-              <span className="section-label">Next project</span>
-              <span className="next-up-name">
-                {next.name} <span aria-hidden="true">→</span>
+          <ViewTransition
+            name={nextCover ? projectTransitionName(next.slug) : undefined}
+            share="morph"
+            default="none"
+          >
+            <Link className="next-up" href={`/work/${next.slug}`}>
+              {nextCover && (
+                <img
+                  className="next-up-bg"
+                  loading="lazy"
+                  decoding="async"
+                  sizes="100vw"
+                  srcSet={mediaSrcSet(nextCover, HERO_WIDTHS)}
+                  src={mediaSrc(nextCover, { width: 1400 })!}
+                  alt=""
+                />
+              )}
+              <span className="next-up-scrim"></span>
+              <span className="wrap next-up-content">
+                <span className="section-label">Next project</span>
+                <span className="next-up-name">
+                  {next.name} <span aria-hidden="true">→</span>
+                </span>
+                {next.category && <span className="next-up-cat">{next.category}</span>}
               </span>
-              {next.category && <span className="next-up-cat">{next.category}</span>}
-            </span>
-          </Link>
+            </Link>
+          </ViewTransition>
         )}
 
         <section className="wrap project-actions">

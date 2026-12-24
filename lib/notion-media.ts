@@ -27,3 +27,9 @@ export function mediaSrcSet(ref: MediaRef | null | undefined, widths: number[]):
   if (!ref || ref.isVideo) return undefined;
   return widths.map((width) => `${mediaSrc(ref, { width })} ${width}w`).join(", ");
 }
+
+// Shared by a project's card and its page header, so the browser can animate
+// one into the other. Limited to characters that are safe in a CSS name.
+export function projectTransitionName(slug: string): string {
+  return `project-${slug.replace(/[^\w-]/g, "_")}`;
+}

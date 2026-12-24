@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 
 type NavKey = "home" | "work" | "photography" | "shop";
 
@@ -100,49 +100,53 @@ export default function Header({
 
   return (
     <>
-      <header className={headerClass}>
-        <div className="wrap nav-wrap">
-          <nav>
-            <button
-              className={`menu-toggle${menuOpen ? " open" : ""}`}
-              aria-label="Open menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((v) => !v)}
-            >
-              <span className="menu-icon">
-                <span></span>
-                <span></span>
-              </span>
-            </button>
-            <div className="logo-mark">
-              <Link href="/" style={{ display: "flex" }} onClick={handleNavClick("home")}>
-                <img src="/logo.png" alt="Seif Moaz" className="logo-img" />
-              </Link>
-            </div>
-            <ul className="nav-links">
-              {NAV_LINKS.map((link) => (
-                <li key={link.key}>
-                  <Link
-                    href={link.href}
-                    className={active === link.key ? "active" : undefined}
-                    onClick={handleNavClick(link.key)}
-                  >
-                    {link.label}
+      {/* Every page renders its own header. Pairing them keeps the bar still
+          while the page behind it cross-fades. */}
+      <ViewTransition name="site-header" share="site-header" default="none">
+        <header className={headerClass}>
+          <div className="wrap nav-wrap">
+            <nav>
+              <button
+                className={`menu-toggle${menuOpen ? " open" : ""}`}
+                aria-label="Open menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((v) => !v)}
+              >
+                <span className="menu-icon">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <div className="logo-mark">
+                <Link href="/" style={{ display: "flex" }} onClick={handleNavClick("home")}>
+                  <img src="/logo.png" alt="Seif Moaz" className="logo-img" />
+                </Link>
+              </div>
+              <ul className="nav-links">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.key}>
+                    <Link
+                      href={link.href}
+                      className={active === link.key ? "active" : undefined}
+                      onClick={handleNavClick(link.key)}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href={contactHref} onClick={handleContactClick}>
+                    Contact
                   </Link>
                 </li>
-              ))}
-              <li>
-                <Link href={contactHref} onClick={handleContactClick}>
-                  Contact
-                </Link>
-              </li>
-            </ul>
-            <div className="nav-social">
-              <SocialLinks size={22} />
-            </div>
-          </nav>
-        </div>
-      </header>
+              </ul>
+              <div className="nav-social">
+                <SocialLinks size={22} />
+              </div>
+            </nav>
+          </div>
+        </header>
+      </ViewTransition>
 
       <div className={`mobile-menu${menuOpen ? " open" : ""}`} id="mobileMenu">
         <div className="mobile-menu-links-wrap">

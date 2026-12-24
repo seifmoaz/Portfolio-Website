@@ -99,8 +99,10 @@ export default function GalleryGrid({ items, alt }: { items: MediaRef[]; alt: st
     return map;
   }, [placements]);
 
+  // Holds a screen of space until measured, so what follows (the footer, the
+  // next project) doesn't show up under the header while a page fades in.
   return (
-    <div className="gallery-masonry" ref={containerRef} style={{ position: "relative", height }}>
+    <div className="gallery-masonry" ref={containerRef} style={{ position: "relative", height: containerWidth ? height : "100vh" }}>
       {items.map((item) => {
         const key = keyFor(item);
         const p = placementByKey.get(key);
