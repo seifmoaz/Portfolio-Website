@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import HomeTone from "@/components/HomeTone";
 import Reveal from "@/components/Reveal";
 import ContactForm from "@/components/ContactForm";
-import StartProjectLink from "@/components/StartProjectLink";
 import TestimonialCarousel from "@/components/TestimonialCarousel";
 import NotionMedia from "@/components/NotionMedia";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -72,128 +72,124 @@ export default async function HomePage() {
       <ScrollToTop />
       <Header active="home" transparent />
 
-      <main>
-        <section className="hero">
-          <video
-            className="hero-video"
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster="https://vz-34d2648d-c2d.b-cdn.net/3de0461f-9632-4e3e-bc8e-1d1fa7fc4f98/thumbnail_ab141372.jpg"
-          >
-            <source
-              media="(min-width: 1000px)"
-              src="https://vz-34d2648d-c2d.b-cdn.net/3de0461f-9632-4e3e-bc8e-1d1fa7fc4f98/play_720p.mp4"
-              type="video/mp4"
-            />
-            <source
-              src="https://vz-34d2648d-c2d.b-cdn.net/3de0461f-9632-4e3e-bc8e-1d1fa7fc4f98/play_480p.mp4"
-              type="video/mp4"
-            />
-          </video>
-          <div className="hero-inner">
-            <h1>Seif Moaz</h1>
-            <p className="role-line">
-              Creative Director <span className="sep">,</span> Visual Storyteller &amp; Editor
-            </p>
-            <div className="tagline-block">
-              <p className="shoot-cats">Commercial — Brand Content — F&amp;B — Event Coverage</p>
-              <p className="location">Egypt + Worldwide</p>
+      <HomeTone>
+        <main>
+          <section className="hero">
+            <video
+              className="hero-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster="https://vz-34d2648d-c2d.b-cdn.net/3de0461f-9632-4e3e-bc8e-1d1fa7fc4f98/thumbnail_ab141372.jpg"
+            >
+              <source
+                media="(min-width: 1000px)"
+                src="https://vz-34d2648d-c2d.b-cdn.net/3de0461f-9632-4e3e-bc8e-1d1fa7fc4f98/play_720p.mp4"
+                type="video/mp4"
+              />
+              <source
+                src="https://vz-34d2648d-c2d.b-cdn.net/3de0461f-9632-4e3e-bc8e-1d1fa7fc4f98/play_480p.mp4"
+                type="video/mp4"
+              />
+            </video>
+            <div className="hero-inner">
+              <h1>Seif Moaz</h1>
+              <p className="role-line">
+                Creative Director <span className="sep">,</span> Visual Storyteller &amp; Editor
+              </p>
+              <div className="tagline-block">
+                <p className="shoot-cats">Commercial — Brand Content — F&amp;B — Event Coverage</p>
+                <p className="location">Egypt + Worldwide</p>
+              </div>
             </div>
-            <div className="hero-actions">
-              <StartProjectLink className="btn-primary">Start a project</StartProjectLink>
-              <Link className="btn-secondary" href="/work">View work</Link>
-            </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="brands wrap">
-          <div className="brand-grid">
-            {logos.length === 0 && SHOW_PLACEHOLDERS ? (
-              <>
-                <Link className="brand-name" href="/work">N&apos;GO</Link>
-                <Link className="brand-name" href="/work">Waterman Paris</Link>
-                <Link className="brand-name" href="/work">Adidas</Link>
-                <Link className="brand-name" href="/work">Craghoppers</Link>
-                <Link className="brand-name" href="/work">Flow State</Link>
-                <Link className="brand-name" href="/work">Salomon</Link>
-                <Link className="brand-name" href="/work">Gig</Link>
-                <Link className="brand-name" href="/work">Stevens Bikes</Link>
-              </>
-            ) : (
-              logos.map((logo) => (
-                <Reveal key={logo.id}>
-                  <Link className="brand-name" href={logo.href || "/work"}>
-                    {logo.logo ? (
-                      <NotionMedia media={logo.logo} alt={logo.name} className="brand-logo-img" trim />
-                    ) : (
-                      logo.name
-                    )}
-                  </Link>
-                </Reveal>
-              ))
-            )}
-          </div>
-          <Reveal className="view-all-wrap">
-            <Link className="view-all" href="/work">View all projects →</Link>
-          </Reveal>
-        </section>
-
-        {(moments.length > 0 || SHOW_PLACEHOLDERS) && <section className="wrap shots">
-          <Reveal className="section-head">
-            <h2>The &ldquo;Side Quests&rdquo;</h2>
-          </Reveal>
-          <div className="shots-masonry">
-            {moments.length === 0
-              ? PLACEHOLDER_MOMENTS.map((shot) => (
-                  <div className="shot-item" key={shot.id}>
-                    <div className="shot-media">
-                      <MomentVideo
-                        src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-                        poster={`https://picsum.photos/seed/${shot.id}/${shot.size}`}
-                      />
-                    </div>
-                    <p className="shot-caption">{shot.caption}</p>
-                  </div>
-                ))
-              : moments.map((moment) => {
-                  const content = (
-                    <>
-                      <div className="shot-media">
-                        <MomentVideo src={moment.videoUrl} poster={moment.poster ?? undefined} />
-                      </div>
-                      {moment.caption && <p className="shot-caption">{moment.caption}</p>}
-                    </>
-                  );
-                  return (
-                    <Reveal className="shot-item" key={moment.id}>
-                      {moment.projectSlug ? (
-                        <Link className="shot-link" href={`/work/${moment.projectSlug}`}>
-                          {content}
-                        </Link>
+          <section className="brands wrap">
+            <div className="brand-grid">
+              {logos.length === 0 && SHOW_PLACEHOLDERS ? (
+                <>
+                  <Link className="brand-name" href="/work">N&apos;GO</Link>
+                  <Link className="brand-name" href="/work">Waterman Paris</Link>
+                  <Link className="brand-name" href="/work">Adidas</Link>
+                  <Link className="brand-name" href="/work">Craghoppers</Link>
+                  <Link className="brand-name" href="/work">Flow State</Link>
+                  <Link className="brand-name" href="/work">Salomon</Link>
+                  <Link className="brand-name" href="/work">Gig</Link>
+                  <Link className="brand-name" href="/work">Stevens Bikes</Link>
+                </>
+              ) : (
+                logos.map((logo) => (
+                  <Reveal key={logo.id}>
+                    <Link className="brand-name" href={logo.href || "/work"}>
+                      {logo.logo ? (
+                        <NotionMedia media={logo.logo} alt={logo.name} className="brand-logo-img" trim />
                       ) : (
-                        content
+                        logo.name
                       )}
-                    </Reveal>
-                  );
-                })}
-          </div>
-        </section>}
+                    </Link>
+                  </Reveal>
+                ))
+              )}
+            </div>
+            <Reveal className="view-all-wrap">
+              <Link className="view-all" href="/work">View all projects →</Link>
+            </Reveal>
+          </section>
 
-        <section className="wrap reel" id="work">
-          <Reveal className="section-head">
-            <h2>Photography</h2>
-          </Reveal>
-          <PinterestGrid items={reelItems} reveal />
-          <Reveal className="view-all-wrap">
-            <Link className="view-all" href="/photography">View full archive →</Link>
-          </Reveal>
-        </section>
+          {(moments.length > 0 || SHOW_PLACEHOLDERS) && <section className="wrap shots">
+            <Reveal className="section-head">
+              <h2>The &ldquo;Side Quests&rdquo;</h2>
+            </Reveal>
+            <div className="shots-masonry">
+              {moments.length === 0
+                ? PLACEHOLDER_MOMENTS.map((shot) => (
+                    <div className="shot-item" key={shot.id}>
+                      <div className="shot-media">
+                        <MomentVideo
+                          src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+                          poster={`https://picsum.photos/seed/${shot.id}/${shot.size}`}
+                        />
+                      </div>
+                      <p className="shot-caption">{shot.caption}</p>
+                    </div>
+                  ))
+                : moments.map((moment) => {
+                    const content = (
+                      <>
+                        <div className="shot-media">
+                          <MomentVideo src={moment.videoUrl} poster={moment.poster ?? undefined} />
+                        </div>
+                        {moment.caption && <p className="shot-caption">{moment.caption}</p>}
+                      </>
+                    );
+                    return (
+                      <Reveal className="shot-item" key={moment.id}>
+                        {moment.projectSlug ? (
+                          <Link className="shot-link" href={`/work/${moment.projectSlug}`}>
+                            {content}
+                          </Link>
+                        ) : (
+                          content
+                        )}
+                      </Reveal>
+                    );
+                  })}
+            </div>
+          </section>}
 
-        <div className="white-band">
-          <section className="about" id="contact">
-            <div className="wrap about-grid">
+          <section className="wrap reel" id="work">
+            <Reveal className="section-head">
+              <h2>Photography</h2>
+            </Reveal>
+            <PinterestGrid items={reelItems} reveal />
+            <Reveal className="view-all-wrap">
+              <Link className="view-all" href="/photography">View full archive →</Link>
+            </Reveal>
+          </section>
+
+          <section className="about">
+            <div className="wrap about-grid" id="contact">
               <Reveal className="about-photo">
                 <img src="/uploads/contact-photo-960.webp" alt="Seif Moaz" loading="lazy" decoding="async" />
               </Reveal>
@@ -242,18 +238,18 @@ export default async function HomePage() {
               </Reveal>
             </div>
           </section>
-        </div>
 
-        {(testimonials.length > 0 || SHOW_PLACEHOLDERS) && (
-          <section className="testimonials" id="testimonials">
-            <Reveal>
-              <TestimonialCarousel testimonials={testimonials} />
-            </Reveal>
-          </section>
-        )}
-      </main>
+          {(testimonials.length > 0 || SHOW_PLACEHOLDERS) && (
+            <section className="testimonials" id="testimonials">
+              <Reveal>
+                <TestimonialCarousel testimonials={testimonials} />
+              </Reveal>
+            </section>
+          )}
+        </main>
 
-      <Footer />
+        <Footer />
+      </HomeTone>
     </>
   );
 }

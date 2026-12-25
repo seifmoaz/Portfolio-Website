@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useState, ViewTransition } from "react";
-import { holdAtForm, jumpToForm } from "@/components/StartProjectLink";
+import { holdAtForm, jumpToForm } from "@/lib/contact-scroll";
 
 type NavKey = "home" | "work" | "photography" | "shop";
 

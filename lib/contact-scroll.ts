@@ -1,6 +1,4 @@
-"use client";
-
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent } from "react";
 
 // Photos further up the page change height as they load, which would push the
 // form away from where the visitor just landed. Keep it in place until the
@@ -29,12 +27,4 @@ export function jumpToForm(e: MouseEvent) {
   if (!document.getElementById("start")) return;
   e.preventDefault();
   holdAtForm();
-}
-
-export default function StartProjectLink({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <a className={className} href="#start" onClick={jumpToForm}>
-      {children}
-    </a>
-  );
 }
