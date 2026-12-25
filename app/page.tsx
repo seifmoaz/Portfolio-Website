@@ -96,7 +96,7 @@ export default async function HomePage() {
             <div className="hero-inner">
               <h1>Seif Moaz</h1>
               <p className="role-line">
-                Creative Director <span className="sep">,</span> Visual Storyteller &amp; Editor
+                Creative Director, Visual Storyteller &amp; Editor
               </p>
               <div className="tagline-block">
                 <p className="shoot-cats">Commercial — Brand Content — F&amp;B — Event Coverage</p>

@@ -143,12 +143,13 @@ nav{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; heig
   text-transform:uppercase; color:#FFFFFF;
 }
 .hero .role-line{
+  text-wrap:balance;
   font-family:'Poppins', sans-serif; font-weight:700;
   font-size:clamp(15px,1.9vw,24px); letter-spacing:0; text-transform:uppercase;
   margin:26px 0 22px; color:#FFFFFF;
 }
-.hero .role-line .sep{ margin:0 8px; opacity:1; font-weight:700; }
 .hero .shoot-cats{
+  text-wrap:balance;
   font-family:'Poppins', sans-serif;
   font-size:clamp(12px,1.3vw,17px); letter-spacing:0.01em; text-transform:uppercase; color:#FFFFFF; font-weight:700; margin:0; line-height:1.4;
 }
@@ -688,5 +689,6 @@ footer.wrap{ border-top:1px solid var(--line-soft); padding-top:90px; padding-bo
   font-size:clamp(40px, 10vw, 130px); line-height:1;
 }
 .coming-soon .sub{
+  text-wrap:balance;
   margin-top:26px; font-size:13px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft);
 }

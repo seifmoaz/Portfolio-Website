@@ -217,6 +217,19 @@ const mainPosterExists = memoize(async (main: string): Promise<boolean | null> =
   }
 });
 
+// These clips play in a plain <video>, and not every browser can stream HLS
+// there. Bunny keeps an MP4 next to the playlist, so use that when it exists.
+async function toPlainVideo(videoUrl: string): Promise<string> {
+  if (!videoUrl.endsWith("/playlist.m3u8")) return videoUrl;
+  const mp4 = videoUrl.replace(/playlist\.m3u8$/, "play_720p.mp4");
+  try {
+    const res = await fetch(mp4, { method: "HEAD", next: { revalidate: 86400 } });
+    return res.ok ? mp4 : videoUrl;
+  } catch {
+    return videoUrl;
+  }
+}
+
 async function resolvePoster(videoUrl: string): Promise<string | null> {
   const main = deriveBunnyThumbnail(videoUrl);
   if (!main || (await mainPosterExists(main))) return main;
@@ -339,7 +352,12 @@ export async function getMoments(limit = 8): Promise<Moment[]> {
     })
     .filter((m) => m !== null)
     .slice(0, limit);
-  return Promise.all(moments.map(async (m) => ({ ...m, poster: await resolvePoster(m.videoUrl) })));
+  return Promise.all(
+    moments.map(async (m) => {
+      const [videoUrl, poster] = await Promise.all([toPlainVideo(m.videoUrl), resolvePoster(m.videoUrl)]);
+      return { ...m, videoUrl, poster };
+    }),
+  );
 }
 
 export type Testimonial = {
