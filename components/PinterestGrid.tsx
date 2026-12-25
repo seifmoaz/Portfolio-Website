@@ -17,7 +17,8 @@ export type PinItem = {
 const DEFAULT_RATIO = 0.8; // portrait-ish guess used before an item's real size is known
 
 function columnsForWidth(width: number): number {
-  if (width <= 760) return 2;
+  if (width <= 560) return 2;
+  if (width <= 860) return 3;
   if (width <= 1100) return 4;
   return 6;
 }
@@ -45,6 +46,24 @@ export default function PinterestGrid({ items, reveal = false }: { items: PinIte
     if (containerRef.current) ro.observe(containerRef.current);
     return () => ro.disconnect();
   }, [measure]);
+
+  // The homepage's few photos start loading well before they're reached: the
+  // browser's own lazy-loading distance is too short for a quick phone scroll.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!reveal || !el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        io.disconnect();
+      },
+      { rootMargin: "1800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reveal]);
 
   // Clean up any still-attached video observers when the whole grid unmounts.
   useEffect(() => {
@@ -131,7 +150,7 @@ export default function PinterestGrid({ items, reveal = false }: { items: PinIte
                 onClick={() => setOpenIndex(photoItems.indexOf(item))}
               >
                 <img
-                  loading="lazy"
+                  loading={near ? "eager" : "lazy"}
                   decoding="async"
                   sizes={p ? `${Math.round(p.width)}px` : "(max-width: 760px) 50vw, 17vw"}
                   srcSet={item.srcSet}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, ViewTransition } from "react";
+import { useEffect, useLayoutEffect, useState, ViewTransition } from "react";
 
 type NavKey = "home" | "work" | "photography" | "shop";
 
@@ -78,6 +78,13 @@ export default function Header({
         ?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
     }
   };
+
+  // Arriving at /#contact or /#start lands on white, where the see-through
+  // header would hide the logo until the first scroll event. Start it solid.
+  useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- must land before the first paint
+    if (transparent && window.location.hash) setScrolled(true);
+  }, [transparent]);
 
   useEffect(() => {
     if (!transparent) return;

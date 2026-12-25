@@ -27,7 +27,11 @@ export default function Lightbox({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      // Otherwise the close button takes focus, and Safari rings it on touch.
+      dialog.focus();
+    }
     const root = document.documentElement;
     root.style.overflow = "hidden";
     return () => {
@@ -52,6 +56,7 @@ export default function Lightbox({
     <dialog
       ref={dialogRef}
       className="lightbox"
+      tabIndex={-1}
       aria-label="Photo viewer"
       onClose={onClose}
       onKeyDown={(e) => {
