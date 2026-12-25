@@ -99,7 +99,7 @@ export default async function HomePage() {
                 Creative Director, Visual Storyteller &amp; Editor
               </p>
               <div className="tagline-block">
-                <p className="shoot-cats">Commercial — Brand Content — F&amp;B — Event Coverage</p>
+                <p className="shoot-cats">Commercial&nbsp;— Brand&nbsp;Content&nbsp;— F&amp;B&nbsp;— Event&nbsp;Coverage</p>
                 <p className="location">Egypt + Worldwide</p>
               </div>
             </div>
