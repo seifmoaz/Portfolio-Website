@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   description,
   openGraph: { title, description, siteName: SITE_NAME, type: "website" },
   twitter: { card: "summary_large_image", title, description },
+  // Proves ownership to Google Search Console. Removing it drops the verification.
+  verification: { google: "y6w1XNIh82-CK4SXGxk7YA6h-4ReD_wszuLm9kKMQHk" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
