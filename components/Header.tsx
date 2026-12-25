@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useState, ViewTransition } from "react";
+import { holdAtForm, jumpToForm } from "@/components/StartProjectLink";
 
 type NavKey = "home" | "work" | "photography" | "shop";
 
@@ -54,7 +55,7 @@ export default function Header({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const contactHref = active === "home" ? "#contact" : "/#contact";
+  const contactHref = active === "home" ? "#start" : "/#start";
 
   // Next.js's client-side routing uses history.pushState, which never fires
   // the browser's native hashchange event, and a same-pathname navigation
@@ -68,15 +69,7 @@ export default function Header({
   };
 
   const handleContactClick = (e: React.MouseEvent) => {
-    if (active === "home") {
-      e.preventDefault();
-      // `html{scroll-behavior:smooth}` makes an unqualified/"smooth" scroll
-      // here unreliable (it can silently no-op) — force instant, same fix
-      // as ScrollToTop.
-      document
-        .getElementById("contact")
-        ?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
-    }
+    if (active === "home") jumpToForm(e);
   };
 
   // Arriving at /#contact or /#start lands on white, where the see-through
@@ -85,6 +78,11 @@ export default function Header({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- must land before the first paint
     if (transparent && window.location.hash) setScrolled(true);
   }, [transparent]);
+
+  // Coming from another page's "Contact" or "Start a project" link.
+  useEffect(() => {
+    if (window.location.hash === "#start") return holdAtForm();
+  }, []);
 
   useEffect(() => {
     if (!transparent) return;

@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
+import { PROJECT_TYPES } from "@/lib/project-types";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -59,11 +60,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many requests, please try again later" }, { status: 429 });
   }
 
-  const { firstName, lastName, email, message } = await request.json();
+  const body = await request.json();
+  const { email, message } = body;
+  // Pages opened before the form had a single name field still send two.
+  const rawName = body.name ?? [body.firstName, body.lastName].filter(Boolean).join(" ");
+  // Ends up in the email's subject and headings, so keep it to one line.
+  const oneLine = (value: unknown) =>
+    typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH) : "";
+  const name = oneLine(rawName);
+  const date = oneLine(body.date);
+  const projectType = PROJECT_TYPES.includes(body.projectType) ? body.projectType : "";
 
   if (
-    !isValidField(firstName, MAX_NAME_LENGTH) ||
-    !isValidField(lastName, MAX_NAME_LENGTH) ||
+    !name ||
     !isValidField(email, MAX_NAME_LENGTH) ||
     !isValidField(message, MAX_MESSAGE_LENGTH)
   ) {
@@ -84,8 +93,15 @@ export async function POST(request: Request) {
       from: "Seif Moaz Website <noreply@seifmoaz.com>",
       to: "contact@seifmoaz.com",
       replyTo: email,
-      subject: `New message from ${firstName} ${lastName}`,
-      text: `From: ${firstName} ${lastName} <${email}>\n\n${message}`,
+      subject: `New message from ${name}${projectType ? ` (${projectType})` : ""}`,
+      text: [
+        `From: ${name} <${email}>`,
+        projectType && `Project: ${projectType}`,
+        date && `When: ${date}`,
+        `\n${message}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
     });
 
     if (error) {

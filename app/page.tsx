@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import ContactForm from "@/components/ContactForm";
+import StartProjectLink from "@/components/StartProjectLink";
 import TestimonialCarousel from "@/components/TestimonialCarousel";
 import NotionMedia from "@/components/NotionMedia";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -100,6 +101,10 @@ export default async function HomePage() {
               <p className="shoot-cats">Commercial — Brand Content — F&amp;B — Event Coverage</p>
               <p className="location">Egypt + Worldwide</p>
             </div>
+            <div className="hero-actions">
+              <StartProjectLink className="btn-primary">Start a project</StartProjectLink>
+              <Link className="btn-secondary" href="/work">View work</Link>
+            </div>
           </div>
         </section>
 
@@ -193,7 +198,7 @@ export default async function HomePage() {
                 <img src="/uploads/contact-photo-960.webp" alt="Seif Moaz" loading="lazy" decoding="async" />
               </Reveal>
               <Reveal>
-                <p className="hero-eyebrow" style={{ marginBottom: 16 }}>Contact</p>
+                <p className="hero-eyebrow" style={{ marginBottom: 16 }}>About</p>
                 <h2>A hobby that got <span className="serif">a little out of hand.</span></h2>
                 <p>
                   Cairo based, shooting across fashion, F&amp;B, and live events for the past several years,
@@ -225,6 +230,13 @@ export default async function HomePage() {
             </div>
 
             <div className="wrap" id="start">
+              <Reveal className="form-head">
+                <h2>Start a <span className="serif">project.</span></h2>
+                <p>
+                  Tell me a little about it, or email{" "}
+                  <a href="mailto:contact@seifmoaz.com">contact@seifmoaz.com</a>.
+                </p>
+              </Reveal>
               <Reveal>
                 <ContactForm />
               </Reveal>
