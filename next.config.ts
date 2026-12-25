@@ -9,7 +9,15 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   async redirects() {
-    return [{ source: "/work/schwepps", destination: "/work/schweppes", permanent: true }];
+    return [
+      { source: "/work/schwepps", destination: "/work/schweppes", permanent: true },
+      // Addresses from the original static site.
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/work.html", destination: "/work", permanent: true },
+      { source: "/project.html", destination: "/work", permanent: true },
+      { source: "/photography.html", destination: "/photography", permanent: true },
+      { source: "/shop.html", destination: "/shop", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

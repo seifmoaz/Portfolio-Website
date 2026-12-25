@@ -238,17 +238,30 @@ async function resolvePoster(videoUrl: string): Promise<string | null> {
 
 const getHlsRatio = memoize((url) => fetchHlsRatio(url));
 
+// True only when Bunny says the video doesn't exist. A timeout or server error
+// isn't proof, so those videos stay on the page.
+async function isDeletedVideo(url: string): Promise<boolean> {
+  try {
+    const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(5000) });
+    return res.status === 404;
+  } catch {
+    return false;
+  }
+}
+
 async function getShowcaseVideos(page: PageObjectResponse, prop: string): Promise<ShowcaseVideo[]> {
   const urls = getRichText(page, prop)
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
-  return Promise.all(
+  const videos = await Promise.all(
     urls.map(async (url) => {
       const [poster, ratio] = await Promise.all([resolvePoster(url), getHlsRatio(url)]);
+      if (ratio === null && (await isDeletedVideo(url))) return null;
       return { url, poster, ratio };
     }),
   );
+  return videos.filter((video) => video !== null);
 }
 
 export function slugify(input: string): string {
